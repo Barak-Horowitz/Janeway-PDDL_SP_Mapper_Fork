@@ -1,0 +1,381 @@
+# This module populates the state space with events based on PDDL plans.
+
+from json_skeleton import *
+from pddl_parser import *
+
+def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
+    """Populate events and state variables in the state-space section.
+
+    Args:
+        state_plan: Mutable target JSON structure.
+        pddl_plan: Temporal plan text.
+        domain_file: Path to domain PDDL.
+        problem_file: Path to problem PDDL.
+
+    Returns:
+        Per-action occurrence counts used to generate stable event ids.
+    """
+    # Add setup events and main boundary events
+    events = []
+    # Setup phase events
+    # events.append(create_event("plan-setup-start"))
+    # events.append(create_event("plan-setup-end"))
+    # Main plan boundary events
+    events.append(create_event("start-event")) 
+    events.append(create_event("end-event"))
+    events.append(create_event("plan-end"))
+    
+    # Add action-specific start and end events
+    actions = parse_pddl_plan(pddl_plan)
+    action_counts = {}
+    for start_time, action_name, parameters, duration in actions:
+        if action_name not in action_counts:
+            action_counts[action_name] = 1
+        else:
+            action_counts[action_name] += 1
+        count = action_counts[action_name]
+        action_id = f"{action_name}_{count}"
+        events.append(create_event(f"{action_id}_start"))
+        events.append(create_event(f"{action_id}_end"))
+    
+    # Populate state variables
+    predicates = parse_pddl_domain(domain_file)
+    objects, init_state, _ = parse_pddl_problem(problem_file)
+    
+    state_variables = []
+    for pred_name, pred_args in predicates.items():
+        for obj_type, obj_names in objects.items():
+            if pred_args[0][1] == obj_type:
+                for obj_name in obj_names:
+                    var_name = f"{obj_name}.{pred_name}"
+                    # Handle boolean predicates and multi-value predicates
+                    values = [False, True] if len(pred_args) == 1 else objects.get(pred_args[1][1], [])
+                    initial_value = False
+                    for init_pred, init_args in init_state:
+                        if init_pred == pred_name and init_args[0] == obj_name:
+                            # Handle both boolean and valued predicates
+                            initial_value = init_args[1] if len(init_args) > 1 else True
+                            break
+                    state_variables.append(create_state_variable(var_name, values, initial_value))
+    
+    state_plan["stateSpace"]["events"] = events  # Add all events to the state space
+    state_plan["stateSpace"]["stateVariables"] = state_variables
+    state_plan["stateSpace"]["variables"] = []
+
+    return action_counts
+
+
+def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, problem_file: str, action_counts: Dict[str, int]) -> None:
+    """Populate temporal constraints linking plan boundaries and action events.
+
+    Args:
+        state_plan: Mutable target JSON structure.
+        pddl_plan: Temporal plan text.
+        domain_file: Path to domain PDDL.
+        problem_file: Path to problem PDDL (currently unused).
+        action_counts: Per-action occurrence counts from state-space creation.
+    """
+    constraints = []
+    
+    # Setup phase constraints
+    # constraints.append(create_constraint(
+    #     "plan-setup-start", "plan-setup-end", 0, "Infinity", "setup_duration"
+    # ))
+    # constraints.append(create_constraint(
+    #     "start-event", "plan-setup-start", 0, "Infinity", "link_setup_start"
+    # ))
+    # constraints.append(create_constraint(
+    #     "plan-setup-end", "end-event", 0, "Infinity", "link_setup_end"
+    # ))
+
+    # Add activity constraints (existing logic)
+    actions = parse_pddl_plan(pddl_plan)
+    durations = parse_action_durations(domain_file)
+    local_counts = {action: count for action, count in action_counts.items()}
+    constraints.append(create_constraint("start-event", "plan-end", 0, 1000.0, f"total_plan_duration"))
+
+    for start_time, action_name, _, _ in actions:
+        count = local_counts[action_name]
+        start_event = f"{action_name}_{count}_start"
+        end_event = f"{action_name}_{count}_end"
+        
+        # Duration constraint
+        # min_duration, max_duration = durations.get(action_name, (1, 3))
+        # constraints.append(create_constraint(start_event, end_event, min_duration, max_duration, f"duration_{action_name}_{count}"))
+        
+        # Link to plan structure
+        constraints.append(create_constraint("start-event", start_event, 0, "Infinity", f"start_{action_name}_{count}"))
+        constraints.append(create_constraint(end_event, "end-event", 0, "Infinity", f"end_{action_name}_{count}"))
+
+        local_counts[action_name] -= 1
+    
+    state_plan["constraints"] = constraints
+
+def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, problem_file: str, action_counts: Dict[str, int]) -> None:
+    """Create goal episodes from action preconditions plus a global goal episode.
+
+    Args:
+        state_plan: Mutable target JSON structure.
+        pddl_plan: Temporal plan text.
+        domain_file: Path to domain PDDL.
+        problem_file: Path to problem PDDL.
+        action_counts: Per-action occurrence counts from state-space creation.
+    """
+    actions = parse_pddl_plan(pddl_plan)
+    action_conditions = parse_action_conditions(domain_file)
+    action_parameters = parse_action_parameters(domain_file)
+    durations = parse_action_durations(domain_file)
+    goal_episodes = []
+
+    local_counts = {action: count for action, count in action_counts.items()}
+
+    for start_time, action_name, parameters, _ in actions:
+        count = local_counts[action_name]
+        start_event = f"{action_name}_{count}_start"
+        end_event = f"{action_name}_{count}_end"
+        min_duration, max_duration = durations.get(action_name, (1, 3))
+
+        episode = {
+            "$id": f"epi_{action_name}_{count}",
+            "$type": "episode",
+            "startEvent": start_event,
+            "endEvent": end_event,
+            "duration": {
+                "$type": "simpleDuration",
+                "lowerBound": float(min_duration),
+                "upperBound": float(max_duration)
+            },
+            "startConstraints": [],
+            "overAllConstraints": [],
+            "activityName": action_name.upper(),
+            "activityArgs": [],
+            "$annotations": {
+                "odo.mtk/trueId": {
+                    "$type": "symbol",
+                    "symbolName": f"epi_{action_name}_{count}"
+                }
+            }
+        }
+
+        activity_args = set()
+        conditions = action_conditions.get(action_name, {})
+        action_params = action_parameters.get(action_name, [])
+        param_dict = {param: value for (param, _), value in zip(action_params, parameters)}
+
+        for cond_type, conds in conditions.items():
+            constraint_list = "startConstraints" if cond_type == "at start" else "overAllConstraints"
+            for pred, args in conds:
+                constraint = {
+                    "$type": "stateConstraint",
+                    "expression": {
+                        "$type": "equalApplication",
+                        "left": {
+                            "$type": "stateVarApplication",
+                            "stateVar": "",
+                            "currentTime": True
+                        },
+                        "right": True
+                    }
+                }
+                for i, arg in enumerate(args):
+                    if arg.startswith('?'):
+                        actual_arg = param_dict.get(arg[1:])
+                        if actual_arg:
+                            if i == 0:  # First argument is typically the object
+                                state_var = f"{actual_arg}.{pred}"
+                                constraint["expression"]["left"]["stateVar"] = state_var
+                                activity_args.add(state_var)
+                            else:  # Second argument is typically the value
+                                constraint["expression"]["right"] = actual_arg
+                
+                episode[constraint_list].append(constraint)
+
+        episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+        goal_episodes.append(episode)
+        local_counts[action_name] -= 1
+
+        _, _, goal_state = parse_pddl_problem(problem_file)
+        goal_episode = {
+            "$id": "epi_global_goal",
+            "$type": "episode",
+            "startEvent": "end-event",
+            "endEvent": "plan-end",
+            "duration": {
+                "$type": "simpleDuration",
+                "lowerBound": 0,
+                "upperBound": "Infinity"
+            },
+            "startConstraints": [],
+            "activityName": "GLOBAL_GOAL",
+            "activityArgs": [],
+            "$annotations": {
+                "odo.mtk/trueId": {"$type": "symbol", "symbolName": "epi_global_goal"}
+            }
+        }
+
+        activity_args = set()
+        for pred, args in goal_state:
+            state_var = f"{args[0]}.{pred}"
+            value = args[1] if len(args) > 1 else True
+            constraint_id = f"goal_{pred}_{'_'.join(args)}"
+            
+            goal_episode["startConstraints"].append({
+                "$type": "stateConstraint",
+                "expression": {
+                    "$type": "equalApplication",
+                    "left": {
+                        "$type": "stateVarApplication",
+                        "stateVar": state_var,
+                        "currentTime": True
+                    },
+                    "right": value
+                },
+                "$id": constraint_id
+            })
+            activity_args.add(state_var)
+
+        goal_episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+    goal_episodes.append(goal_episode)
+
+
+    state_plan["goalEpisodes"] = goal_episodes
+
+def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, problem_file: str, action_counts: Dict[str, int]) -> None:
+    """Create value episodes from action effects and optional setup context.
+
+    Args:
+        state_plan: Mutable target JSON structure.
+        pddl_plan: Temporal plan text.
+        domain_file: Path to domain PDDL.
+        problem_file: Path to problem PDDL.
+        action_counts: Per-action occurrence counts from state-space creation.
+    """
+    # Parse initial state from problem file
+    _, init_state, _ = parse_pddl_problem(problem_file)
+    
+    # Create setup episode
+    setup_episode = {
+        "$id": "epi_setup",
+        "$type": "episode",
+        "startEvent": "plan-setup-start",
+        "endEvent": "plan-setup-end",
+        "duration": {
+            "$type": "simpleDuration",
+            "lowerBound": 0,
+            "upperBound": "Infinity"
+        },
+        "endConstraints": [],
+        "activityName": "SETUP",
+        "activityArgs": [],
+        "$annotations": {
+            "odo.mtk/trueId": {"$type": "symbol", "symbolName": "epi_setup"}
+        }
+    }
+
+    # Add initial state as end constraints
+    activity_args = set()
+    for pred, args in init_state:
+        state_var = f"{args[0]}.{pred}"
+        value = args[1] if len(args) > 1 else True
+        
+        constraint = {
+            "$type": "stateConstraint",
+            "expression": {
+                "$type": "equalApplication",
+                "left": {
+                    "$type": "stateVarApplication",
+                    "stateVar": state_var,
+                    "currentTime": True
+                },
+                "right": value
+            }
+        }
+        setup_episode["endConstraints"].append(constraint)
+        activity_args.add(state_var)
+
+    setup_episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+    
+    # Get existing value episodes (if any)
+    existing_episodes = state_plan.get("valueEpisodes", [])
+    
+    # Add setup episode first, then existing value episodes
+    state_plan["valueEpisodes"] = existing_episodes #[setup_episode] + existing_episodes
+
+    # Now add the regular value episodes (existing logic)
+    actions = parse_pddl_plan(pddl_plan)
+    action_effects = parse_action_effects(domain_file)
+    action_parameters = parse_action_parameters(domain_file)
+    durations = parse_action_durations(domain_file)
+
+    local_counts = {action: count for action, count in action_counts.items()}
+
+    for start_time, action_name, parameters, _ in actions:
+        count = local_counts[action_name]
+        start_event = f"{action_name}_{count}_start"
+        end_event = f"{action_name}_{count}_end"
+        min_duration, max_duration = durations.get(action_name, (1, 3))
+
+        episode = {
+            "$id": f"vepi_{action_name}_{count}",
+            "$type": "episode",
+            "startEvent": start_event,
+            "endEvent": end_event,
+            "duration": {
+                "$type": "simpleDuration",
+                "lowerBound": float(min_duration),
+                "upperBound": float(max_duration)
+            },
+            "startConstraints": [],
+            "endConstraints": [],
+            "activityName": action_name.upper(),
+            "activityArgs": [],
+            "$annotations": {
+                "odo.mtk/trueId": {
+                    "$type": "symbol",
+                    "symbolName": f"vepi_{action_name}_{count}"
+                }
+            }
+        }
+
+        activity_args = set()
+        effects = action_effects.get(action_name, {})
+        action_params = action_parameters.get(action_name, [])
+        param_dict = {param: value for (param, _), value in zip(action_params, parameters)}
+
+        for effect_type, effs in effects.items():
+            constraint_list = "startConstraints" if effect_type == "at start" else "endConstraints"
+            for pred, args, is_negative in effs:
+                constraint = {
+                    "$type": "stateConstraint",
+                    "expression": {
+                        "$type": "equalApplication",
+                        "left": {
+                            "$type": "stateVarApplication",
+                            "stateVar": "",
+                            "currentTime": True
+                        },
+                        "right": [] if is_negative else True
+                    }
+                }
+                for i, arg in enumerate(args):
+                    if arg.startswith('?'):
+                        actual_arg = param_dict.get(arg[1:])
+                        if actual_arg:
+                            if i == 0:  # First argument is typically the object
+                                state_var = f"{actual_arg}.{pred}"
+                                constraint["expression"]["left"]["stateVar"] = state_var
+                                activity_args.add(state_var)
+                            elif not is_negative:  # Second argument is the value (only for positive effects)
+                                constraint["expression"]["right"] = actual_arg
+                
+                episode[constraint_list].append(constraint)
+
+        episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+        state_plan["valueEpisodes"].append(episode)
+        local_counts[action_name] -= 1
+
+    # No need to reassign state_plan["valueEpisodes"] as we've been modifying it in place
+
+def populate_annotations(state_plan):
+    """Populate additional plan annotations (placeholder)."""
+    pass
