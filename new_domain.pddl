@@ -12,6 +12,7 @@
     (connected ?loc1 - location ?loc2 - location)
   )
   
+  ; uncontrollable
   (:durative-action drive
     :parameters (?t - truck ?from - location ?to - location)
     :duration (and (>= ?duration 3) (<= ?duration 7))

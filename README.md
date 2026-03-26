@@ -87,6 +87,26 @@ Practical naming rules to avoid regex/parser issues:
 - Prefer one fact per line in `(:init ...)`.
 - Prefer typed declarations with exactly one `-` separator per object/type group, e.g. `city1 city2 - location`.
 
+## Action Comment Annotations
+
+Annotate `:durative-action` with comments immediately above it.
+
+Supported:
+
+- `uncontrollable` (or `@uncontrollable`)
+
+Example:
+
+```lisp
+; uncontrollable
+(:durative-action drive
+  ...)
+```
+
+This adds to each generated episode for that action:
+
+- `"uncontrollable": true`
+
 ## Usage
 
 1. Set `domain_file` and `problem_file` paths in `main.py`.

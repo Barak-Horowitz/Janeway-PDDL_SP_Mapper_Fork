@@ -125,6 +125,7 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
     action_conditions = parse_action_conditions(domain_file)
     action_parameters = parse_action_parameters(domain_file)
     durations = parse_action_durations(domain_file)
+    action_annotations = parse_action_annotations(domain_file)
     goal_episodes = []
 
     local_counts = {action: count for action, count in action_counts.items()}
@@ -191,6 +192,11 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
                 episode[constraint_list].append(constraint)
 
         episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+
+        action_annotation = action_annotations.get(action_name, {})
+        if action_annotation.get("uncontrollable"):
+            episode["uncontrollable"] = True
+
         goal_episodes.append(episode)
         local_counts[action_name] -= 1
 
@@ -306,6 +312,7 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
     action_effects = parse_action_effects(domain_file)
     action_parameters = parse_action_parameters(domain_file)
     durations = parse_action_durations(domain_file)
+    action_annotations = parse_action_annotations(domain_file)
 
     local_counts = {action: count for action, count in action_counts.items()}
 
@@ -371,6 +378,11 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
                 episode[constraint_list].append(constraint)
 
         episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+
+        action_annotation = action_annotations.get(action_name, {})
+        if action_annotation.get("uncontrollable"):
+            episode["uncontrollable"] = True
+
         state_plan["valueEpisodes"].append(episode)
         local_counts[action_name] -= 1
 

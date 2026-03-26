@@ -1,8 +1,73 @@
-# This module parses PDDL domain files to extract action durations and conditions.
+# Parses PDDL domain files to extract action durations and conditions.
 
 import re
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 from io_utils import find_matching_paren
+
+
+def _parse_action_comment_metadata(comment_lines: List[str]) -> Dict[str, Any]:
+    """Parse supported metadata directives from action-leading comment lines.
+
+    Supported directive (case-insensitive):
+    - ``uncontrollable`` or ``@uncontrollable``
+
+    Args:
+        comment_lines: Raw comment text lines (without ``;``).
+
+    Returns:
+        Metadata dictionary with optional keys:
+        - ``uncontrollable`` (bool)
+    """
+    if not comment_lines:
+        return {}
+
+    joined = "\n".join(comment_lines)
+    metadata: Dict[str, Any] = {}
+
+    if re.search(r'@?uncontrollable\b', joined, re.IGNORECASE):
+        metadata["uncontrollable"] = True
+
+    return metadata
+
+
+def parse_action_annotations(domain_file: str) -> Dict[str, Dict[str, Any]]:
+    """Parse action-level metadata declared in comments above durative actions.
+
+    Args:
+        domain_file: Path to a PDDL domain file.
+
+    Returns:
+        Mapping ``action_name -> metadata``. Metadata may include:
+        - ``uncontrollable`` (bool)
+    """
+    with open(domain_file, 'r') as f:
+        lines = f.readlines()
+
+    annotations: Dict[str, Dict[str, Any]] = {}
+    pending_comments: List[str] = []
+
+    for line in lines:
+        stripped = line.strip()
+
+        if stripped.startswith(';'):
+            pending_comments.append(stripped[1:].strip())
+            continue
+
+        action_match = re.search(r'\(:durative-action\s+([\w-]+)|:durative-action\s+([\w-]+)', stripped)
+        if action_match:
+            action_name = action_match.group(1) or action_match.group(2)
+            metadata = _parse_action_comment_metadata(pending_comments)
+            if metadata:
+                annotations[action_name] = metadata
+            pending_comments = []
+            continue
+
+        if stripped == "":
+            continue
+
+        pending_comments = []
+
+    return annotations
 
 def parse_action_durations(domain_file: str) -> Dict[str, Tuple[float, float]]:
     """Parse min/max duration bounds for each durative action.
