@@ -17,7 +17,7 @@ def create_initial_json():
             "$type": "stateSpace",
             "events": []
         },
-        "startEvent": "start-event",
+        "startEvent": "START",
         "constraints": [],
         "goalEpisodes": [],
         "valueEpisodes": [],
@@ -26,16 +26,17 @@ def create_initial_json():
     }
     return initial_structure
 
-def create_event(event_id):
+def create_event(event_id, uncontrollable=False):
     """Create a timepoint event with a fixed, very large temporal domain.
 
     Args:
         event_id: Unique event identifier.
+        uncontrollable: If True, marks the event as uncontrollable.
 
     Returns:
         Event object compatible with the output state-plan schema.
     """
-    return {
+    event = {
         "$id": event_id,
         "$type": "event",
         "domain": {
@@ -58,6 +59,9 @@ def create_event(event_id):
             }
         }
     }
+    if uncontrollable:
+        event["uncontrollable"] = True
+    return event
 
 def create_constraint(from_event: str, to_event: str, lower_bound: Union[float, str], upper_bound: Union[float, str], constraint_id: str) -> Dict:
     """Create a simple temporal constraint between two events.

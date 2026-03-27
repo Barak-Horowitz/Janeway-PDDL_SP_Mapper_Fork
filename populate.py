@@ -21,12 +21,13 @@ def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
     # events.append(create_event("plan-setup-start"))
     # events.append(create_event("plan-setup-end"))
     # Main plan boundary events
-    events.append(create_event("start-event")) 
-    events.append(create_event("end-event"))
-    events.append(create_event("plan-end"))
+    events.append(create_event("START")) 
+    events.append(create_event("END"))
+    events.append(create_event("end-goal"))
     
     # Add action-specific start and end events
     actions = parse_pddl_plan(pddl_plan)
+    action_annotations = parse_action_annotations(domain_file)
     action_counts = {}
     for start_time, action_name, parameters, duration in actions:
         if action_name not in action_counts:
@@ -35,8 +36,9 @@ def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
             action_counts[action_name] += 1
         count = action_counts[action_name]
         action_id = f"{action_name}_{count}"
+        is_uncontrollable = action_annotations.get(action_name, {}).get("uncontrollable", False)
         events.append(create_event(f"{action_id}_start"))
-        events.append(create_event(f"{action_id}_end"))
+        events.append(create_event(f"{action_id}_end", uncontrollable=is_uncontrollable))
     
     # Populate state variables
     predicates = parse_pddl_domain(domain_file)
@@ -92,7 +94,7 @@ def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, pro
     actions = parse_pddl_plan(pddl_plan)
     durations = parse_action_durations(domain_file)
     local_counts = {action: count for action, count in action_counts.items()}
-    constraints.append(create_constraint("start-event", "plan-end", 0, 1000.0, f"total_plan_duration"))
+    #constraints.append(create_constraint("START", "plan-end", 0, 1000.0, f"total_plan_duration"))
 
     for start_time, action_name, _, _ in actions:
         count = local_counts[action_name]
@@ -104,8 +106,8 @@ def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, pro
         # constraints.append(create_constraint(start_event, end_event, min_duration, max_duration, f"duration_{action_name}_{count}"))
         
         # Link to plan structure
-        constraints.append(create_constraint("start-event", start_event, 0, "Infinity", f"start_{action_name}_{count}"))
-        constraints.append(create_constraint(end_event, "end-event", 0, "Infinity", f"end_{action_name}_{count}"))
+        constraints.append(create_constraint("START", start_event, 0, "Infinity", f"start_{action_name}_{count}"))
+        constraints.append(create_constraint(end_event, "END", 0, "Infinity", f"end_{action_name}_{count}"))
 
         local_counts[action_name] -= 1
     
@@ -136,13 +138,17 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
         end_event = f"{action_name}_{count}_end"
         min_duration, max_duration = durations.get(action_name, (1, 3))
 
+        action_annotation = action_annotations.get(action_name, {})
+        is_uncontrollable = action_annotation.get("uncontrollable", False)
+        duration_type = "simpleContingentDuration" if is_uncontrollable else "simpleDuration"
+
         episode = {
             "$id": f"epi_{action_name}_{count}",
             "$type": "episode",
             "startEvent": start_event,
             "endEvent": end_event,
             "duration": {
-                "$type": "simpleDuration",
+                "$type": duration_type,
                 "lowerBound": float(min_duration),
                 "upperBound": float(max_duration)
             },
@@ -157,6 +163,8 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
                 }
             }
         }
+        if is_uncontrollable:
+            episode["uncontrollable"] = True
 
         activity_args = set()
         conditions = action_conditions.get(action_name, {})
@@ -204,8 +212,8 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
         goal_episode = {
             "$id": "epi_global_goal",
             "$type": "episode",
-            "startEvent": "end-event",
-            "endEvent": "plan-end",
+            "startEvent": "end-goal",
+            "endEvent": "END",
             "duration": {
                 "$type": "simpleDuration",
                 "lowerBound": 0,
@@ -322,13 +330,17 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
         end_event = f"{action_name}_{count}_end"
         min_duration, max_duration = durations.get(action_name, (1, 3))
 
+        action_annotation = action_annotations.get(action_name, {})
+        is_uncontrollable = action_annotation.get("uncontrollable", False)
+        duration_type = "simpleContingentDuration" if is_uncontrollable else "simpleDuration"
+
         episode = {
             "$id": f"vepi_{action_name}_{count}",
             "$type": "episode",
             "startEvent": start_event,
             "endEvent": end_event,
             "duration": {
-                "$type": "simpleDuration",
+                "$type": duration_type,
                 "lowerBound": float(min_duration),
                 "upperBound": float(max_duration)
             },
@@ -343,6 +355,8 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
                 }
             }
         }
+        if is_uncontrollable:
+            episode["uncontrollable"] = True
 
         activity_args = set()
         effects = action_effects.get(action_name, {})
@@ -379,9 +393,7 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
 
         episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
 
-        action_annotation = action_annotations.get(action_name, {})
-        if action_annotation.get("uncontrollable"):
-            episode["uncontrollable"] = True
+        
 
         state_plan["valueEpisodes"].append(episode)
         local_counts[action_name] -= 1
