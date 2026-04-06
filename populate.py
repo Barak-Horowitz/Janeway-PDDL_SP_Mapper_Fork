@@ -186,17 +186,24 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
                         "right": True
                     }
                 }
-                for i, arg in enumerate(args):
-                    if arg.startswith('?'):
-                        actual_arg = param_dict.get(arg[1:])
-                        if actual_arg:
-                            if i == 0:  # First argument is typically the object
-                                state_var = f"{actual_arg}.{pred}"
-                                constraint["expression"]["left"]["stateVar"] = state_var
-                                activity_args.add(state_var)
-                            else:  # Second argument is typically the value
-                                constraint["expression"]["right"] = actual_arg
-                
+                if len(args) > 1:
+                    for i, arg in enumerate(args):
+                        if arg.startswith('?'):
+                            actual_arg = param_dict.get(arg[1:])
+                            if actual_arg:
+                                if i == 0:  # First argument is typically the object
+                                    state_var = f"{actual_arg}.{pred}"
+                                    constraint["expression"]["left"]["stateVar"] = state_var
+                                    activity_args.add(state_var)
+                                else:  # Second argument is typically the value
+                                    constraint["expression"]["right"] = actual_arg
+                else:
+                    # Handle boolean preconditions (e.g. (at location1))
+                    actual_arg = param_dict.get(args[0][1:])
+                    state_var = f"{actual_arg}.{pred}"
+                    constraint["expression"]["left"]["stateVar"] = state_var
+                    activity_args.add(state_var)
+                    constraint["expression"]["right"] = True
                 episode[constraint_list].append(constraint)
 
         episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
@@ -366,6 +373,7 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
         for effect_type, effs in effects.items():
             constraint_list = "startConstraints" if effect_type == "at start" else "endConstraints"
             for pred, args, is_negative in effs:
+                print(f"Processing effect for action {action_name}: pred={pred}, args={args}, is_negative={is_negative}")
                 constraint = {
                     "$type": "stateConstraint",
                     "expression": {
@@ -378,16 +386,25 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
                         "right": [] if is_negative else True
                     }
                 }
-                for i, arg in enumerate(args):
-                    if arg.startswith('?'):
-                        actual_arg = param_dict.get(arg[1:])
-                        if actual_arg:
-                            if i == 0:  # First argument is typically the object
-                                state_var = f"{actual_arg}.{pred}"
-                                constraint["expression"]["left"]["stateVar"] = state_var
-                                activity_args.add(state_var)
-                            elif not is_negative:  # Second argument is the value (only for positive effects)
-                                constraint["expression"]["right"] = actual_arg
+
+                if len(args) > 1:
+                    for i, arg in enumerate(args):
+                        if arg.startswith('?'):
+                            actual_arg = param_dict.get(arg[1:])
+                            if actual_arg:
+                                if i == 0:  # First argument is typically the object
+                                    state_var = f"{actual_arg}.{pred}"
+                                    constraint["expression"]["left"]["stateVar"] = state_var
+                                    activity_args.add(state_var)
+                                else:  # Second argument is typically the value
+                                    constraint["expression"]["right"] = actual_arg
+                else:
+                    # Handle boolean preconditions (e.g. (at location1))
+                    actual_arg = param_dict.get(args[0][1:])
+                    state_var = f"{actual_arg}.{pred}"
+                    constraint["expression"]["left"]["stateVar"] = state_var
+                    activity_args.add(state_var)
+                    constraint["expression"]["right"] = [] if is_negative else True
                 
                 episode[constraint_list].append(constraint)
 

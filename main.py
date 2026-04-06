@@ -36,6 +36,15 @@ def main() -> None:
     4.0: unload(package1, truck1, city2) [1.0]
     """
 
+    rover_pddl_plan = """
+    0.0: orbiter-available(orbiter1) [60.0]
+    0.0: drive(rover1, start, science1) [20.0]
+    20.0: science(rover1, science1) [25.0]
+    45.0: drive(rover1, science1, science2)[20.0]
+    65.0: comm(rover1, orbiter1) [20.0]
+    105.0: science(rover1, science2) [20.0]
+    """
+
     pddl_plan = fixed_complex_pddl_plan
 
     domain_file = "new_domain.pddl"
