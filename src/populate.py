@@ -3,6 +3,11 @@
 from json_skeleton import *
 from pddl_parser import *
 
+
+def _duration_bounds_for_action(durations: Dict[str, tuple], action_name: str):
+    """Return duration bounds, defaulting to open-ended support for untimed actions."""
+    return durations.get(action_name, (0.0, INFINITY))
+
 def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
     """Populate events and state variables in the state-space section.
 
@@ -92,9 +97,11 @@ def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, pro
 
     # Add activity constraints (existing logic)
     actions = parse_pddl_plan(pddl_plan)
-    durations = parse_action_durations(domain_file)
     local_counts = {action: count for action, count in action_counts.items()}
     #constraints.append(create_constraint("START", "plan-end", 0, 1000.0, f"total_plan_duration"))
+
+    # Route all activity ends through the shared goal gateway event.
+    # constraints.append(create_constraint("end-goal", "END", 0, "Infinity", "global_goal"))
 
     for start_time, action_name, _, _ in actions:
         count = local_counts[action_name]
@@ -107,9 +114,12 @@ def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, pro
         
         # Link to plan structure
         constraints.append(create_constraint("START", start_event, 0, "Infinity", f"start_{action_name}_{count}"))
-        constraints.append(create_constraint(end_event, "END", 0, "Infinity", f"end_{action_name}_{count}"))
+        constraints.append(create_constraint(end_event, "end-goal", 0, "Infinity", f"end_{action_name}_{count}"))
 
         local_counts[action_name] -= 1
+
+    if not actions:
+        constraints.append(create_constraint("START", "end-goal", 0, "Infinity", "start_to_goal"))
     
     state_plan["constraints"] = constraints
 
@@ -129,6 +139,7 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
     durations = parse_action_durations(domain_file)
     action_annotations = parse_action_annotations(domain_file)
     goal_episodes = []
+    _, _, goal_state = parse_pddl_problem(problem_file)
 
     local_counts = {action: count for action, count in action_counts.items()}
 
@@ -136,7 +147,7 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
         count = local_counts[action_name]
         start_event = f"{action_name}_{count}_start"
         end_event = f"{action_name}_{count}_end"
-        min_duration, max_duration = durations.get(action_name, (1, 3))
+        min_duration, max_duration = _duration_bounds_for_action(durations, action_name)
 
         action_annotation = action_annotations.get(action_name, {})
         is_uncontrollable = action_annotation.get("uncontrollable", False)
@@ -150,7 +161,7 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
             "duration": {
                 "$type": duration_type,
                 "lowerBound": float(min_duration),
-                "upperBound": float(max_duration)
+                "upperBound": max_duration if max_duration == INFINITY else float(max_duration)
             },
             "startConstraints": [],
             "overAllConstraints": [],
@@ -215,47 +226,46 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
         goal_episodes.append(episode)
         local_counts[action_name] -= 1
 
-        _, _, goal_state = parse_pddl_problem(problem_file)
-        goal_episode = {
-            "$id": "epi_global_goal",
-            "$type": "episode",
-            "startEvent": "end-goal",
-            "endEvent": "END",
-            "duration": {
-                "$type": "simpleDuration",
-                "lowerBound": 0,
-                "upperBound": "Infinity"
-            },
-            "startConstraints": [],
-            "activityName": "GLOBAL_GOAL",
-            "activityArgs": [],
-            "$annotations": {
-                "odo.mtk/trueId": {"$type": "symbol", "symbolName": "epi_global_goal"}
-            }
+    goal_episode = {
+        "$id": "epi_global_goal",
+        "$type": "episode",
+        "startEvent": "end-goal",
+        "endEvent": "END",
+        "duration": {
+            "$type": "simpleDuration",
+            "lowerBound": 0,
+            "upperBound": "Infinity"
+        },
+        "startConstraints": [],
+        "activityName": "GLOBAL_GOAL",
+        "activityArgs": [],
+        "$annotations": {
+            "odo.mtk/trueId": {"$type": "symbol", "symbolName": "epi_global_goal"}
         }
+    }
 
-        activity_args = set()
-        for pred, args in goal_state:
-            state_var = f"{args[0]}.{pred}"
-            value = args[1] if len(args) > 1 else True
-            constraint_id = f"goal_{pred}_{'_'.join(args)}"
-            
-            goal_episode["startConstraints"].append({
-                "$type": "stateConstraint",
-                "expression": {
-                    "$type": "equalApplication",
-                    "left": {
-                        "$type": "stateVarApplication",
-                        "stateVar": state_var,
-                        "currentTime": True
-                    },
-                    "right": value
+    activity_args = set()
+    for pred, args in goal_state:
+        state_var = f"{args[0]}.{pred}"
+        value = args[1] if len(args) > 1 else True
+        constraint_id = f"goal_{pred}_{'_'.join(args)}"
+
+        goal_episode["startConstraints"].append({
+            "$type": "stateConstraint",
+            "expression": {
+                "$type": "equalApplication",
+                "left": {
+                    "$type": "stateVarApplication",
+                    "stateVar": state_var,
+                    "currentTime": True
                 },
-                "$id": constraint_id
-            })
-            activity_args.add(state_var)
+                "right": value
+            },
+            "$id": constraint_id
+        })
+        activity_args.add(state_var)
 
-        goal_episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+    goal_episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
     goal_episodes.append(goal_episode)
 
 
@@ -335,7 +345,7 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
         count = local_counts[action_name]
         start_event = f"{action_name}_{count}_start"
         end_event = f"{action_name}_{count}_end"
-        min_duration, max_duration = durations.get(action_name, (1, 3))
+        min_duration, max_duration = _duration_bounds_for_action(durations, action_name)
 
         action_annotation = action_annotations.get(action_name, {})
         is_uncontrollable = action_annotation.get("uncontrollable", False)
@@ -349,7 +359,7 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
             "duration": {
                 "$type": duration_type,
                 "lowerBound": float(min_duration),
-                "upperBound": float(max_duration)
+                "upperBound": max_duration if max_duration == INFINITY else float(max_duration)
             },
             "startConstraints": [],
             "endConstraints": [],
@@ -373,7 +383,6 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
         for effect_type, effs in effects.items():
             constraint_list = "startConstraints" if effect_type == "at start" else "endConstraints"
             for pred, args, is_negative in effs:
-                print(f"Processing effect for action {action_name}: pred={pred}, args={args}, is_negative={is_negative}")
                 constraint = {
                     "$type": "stateConstraint",
                     "expression": {

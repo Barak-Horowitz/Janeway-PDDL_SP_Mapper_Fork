@@ -1,0 +1,4 @@
+SequentialPlan:
+    pickup(package1, truck1, city1)
+    move(truck1, city1, city2)
+    drop(package1, truck1, city2)

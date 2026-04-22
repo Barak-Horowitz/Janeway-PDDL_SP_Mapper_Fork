@@ -2,14 +2,11 @@
 
 Transforms PDDL plan plus domain/problem files into state-plan JSON.
 
-## Files
+## Project Layout
 
-- `main.py`: Main entry point for parsing and population.
-- `pddl_parser.py`: Parsers for domain/problem/plan content.
-- `json_skeleton.py`: Makes state-plan JSON objects.
-- `populate.py`: Populates events, constraints, goal episodes, and value episodes.
-- `io_utils.py`: JSON writing and small text helpers.
-- `state_plan_populated.json`: Example output.
+- `src/`: Source code and runnable scripts.
+- `pddl/`: Domain/problem PDDL inputs and examples.
+- `output/`: Generated state-plan JSON outputs and planner output.
 
 ## Assumed PDDL Input Structure
 
@@ -109,12 +106,28 @@ This adds to each generated episode for that action:
 
 ## Usage
 
-1. Set `domain_file` and `problem_file` paths in `main.py`.
-2. Set the `pddl_plan` string in `main.py`.
+1. Set `domain_file` and `problem_file` paths in `src/main.py`.
+2. Set the `pddl_plan` string in `src/main.py`.
 3. Run the script:
 
 ```bash
-python main.py
+python3 src/main.py
 ```
 
-4. Output is written to `state_plan_populated.json`.
+4. Output is written to `output/state_plan_populated_2.json`.
+
+## Planning With Aries
+
+Use Unified Planning plus the Aries engine to solve a PDDL domain/problem pair:
+
+```bash
+python3 src/plan_with_aries.py
+```
+
+Optional arguments:
+
+- `--domain pddl/new_domain.pddl`
+- `--problem pddl/new_problem.pddl`
+- `--output output/aries_plan.txt`
+
+The script prints the plan and writes it to `output/aries_plan.txt`.
