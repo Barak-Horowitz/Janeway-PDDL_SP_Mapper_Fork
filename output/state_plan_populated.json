@@ -6,7 +6,7 @@
     "$type": "stateSpace",
     "events": [
       {
-        "$id": "start-event",
+        "$id": "START",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -24,12 +24,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "start-event"
+            "symbolName": "START"
           }
         }
       },
       {
-        "$id": "end-event",
+        "$id": "END",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -47,12 +47,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "end-event"
+            "symbolName": "END"
           }
         }
       },
       {
-        "$id": "plan-end",
+        "$id": "end-goal",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -70,12 +70,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "plan-end"
+            "symbolName": "end-goal"
           }
         }
       },
       {
-        "$id": "load_1_start",
+        "$id": "pickup_1_start",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -93,12 +93,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "load_1_start"
+            "symbolName": "pickup_1_start"
           }
         }
       },
       {
-        "$id": "load_1_end",
+        "$id": "pickup_1_end",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -116,12 +116,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "load_1_end"
+            "symbolName": "pickup_1_end"
           }
         }
       },
       {
-        "$id": "drive_1_start",
+        "$id": "move_1_start",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -139,12 +139,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "drive_1_start"
+            "symbolName": "move_1_start"
           }
         }
       },
       {
-        "$id": "drive_1_end",
+        "$id": "move_1_end",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -162,12 +162,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "drive_1_end"
+            "symbolName": "move_1_end"
           }
         }
       },
       {
-        "$id": "load_2_start",
+        "$id": "drop_1_start",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -185,12 +185,12 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "load_2_start"
+            "symbolName": "drop_1_start"
           }
         }
       },
       {
-        "$id": "load_2_end",
+        "$id": "drop_1_end",
         "$type": "event",
         "domain": {
           "$type": "realDomain",
@@ -208,145 +208,7 @@
         "$annotations": {
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "load_2_end"
-          }
-        }
-      },
-      {
-        "$id": "unload_1_start",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "unload_1_start"
-          }
-        }
-      },
-      {
-        "$id": "unload_1_end",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "unload_1_end"
-          }
-        }
-      },
-      {
-        "$id": "drive_2_start",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "drive_2_start"
-          }
-        }
-      },
-      {
-        "$id": "drive_2_end",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "drive_2_end"
-          }
-        }
-      },
-      {
-        "$id": "unload_2_start",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "unload_2_start"
-          }
-        }
-      },
-      {
-        "$id": "unload_2_end",
-        "$type": "event",
-        "domain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                4611686018427387903
-              ],
-              "maxClosed": true,
-              "minClosed": true
-            }
-          ]
-        },
-        "$annotations": {
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "unload_2_end"
+            "symbolName": "drop_1_end"
           }
         }
       }
@@ -372,8 +234,7 @@
           "$type": "enumeratedDomain",
           "values": [
             "city1",
-            "city2",
-            "city3"
+            "city2"
           ]
         },
         "$annotations": {
@@ -405,8 +266,7 @@
           "$type": "enumeratedDomain",
           "values": [
             "city1",
-            "city2",
-            "city3"
+            "city2"
           ]
         },
         "$annotations": {
@@ -414,39 +274,6 @@
           "odo.mtk/trueId": {
             "$type": "symbol",
             "symbolName": "package1.package-location",
-            "packageName": "kirk-v2-test/spam"
-          }
-        }
-      },
-      {
-        "$id": "package2.package-location",
-        "$type": "stateVariable",
-        "timeDomain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                "Infinity"
-              ],
-              "maxClosed": false,
-              "minClosed": true
-            }
-          ]
-        },
-        "range": {
-          "$type": "enumeratedDomain",
-          "values": [
-            "city1",
-            "city2",
-            "city3"
-          ]
-        },
-        "$annotations": {
-          "rmpl/initialValue": "city2",
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "package2.package-location",
             "packageName": "kirk-v2-test/spam"
           }
         }
@@ -483,37 +310,6 @@
         }
       },
       {
-        "$id": "package2.in-truck",
-        "$type": "stateVariable",
-        "timeDomain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                "Infinity"
-              ],
-              "maxClosed": false,
-              "minClosed": true
-            }
-          ]
-        },
-        "range": {
-          "$type": "enumeratedDomain",
-          "values": [
-            "truck1"
-          ]
-        },
-        "$annotations": {
-          "rmpl/initialValue": false,
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "package2.in-truck",
-            "packageName": "kirk-v2-test/spam"
-          }
-        }
-      },
-      {
         "$id": "city1.connected",
         "$type": "stateVariable",
         "timeDomain": {
@@ -533,8 +329,7 @@
           "$type": "enumeratedDomain",
           "values": [
             "city1",
-            "city2",
-            "city3"
+            "city2"
           ]
         },
         "$annotations": {
@@ -566,48 +361,14 @@
           "$type": "enumeratedDomain",
           "values": [
             "city1",
-            "city2",
-            "city3"
-          ]
-        },
-        "$annotations": {
-          "rmpl/initialValue": "city3",
-          "odo.mtk/trueId": {
-            "$type": "symbol",
-            "symbolName": "city2.connected",
-            "packageName": "kirk-v2-test/spam"
-          }
-        }
-      },
-      {
-        "$id": "city3.connected",
-        "$type": "stateVariable",
-        "timeDomain": {
-          "$type": "realDomain",
-          "ranges": [
-            {
-              "bounds": [
-                0,
-                "Infinity"
-              ],
-              "maxClosed": false,
-              "minClosed": true
-            }
-          ]
-        },
-        "range": {
-          "$type": "enumeratedDomain",
-          "values": [
-            "city1",
-            "city2",
-            "city3"
+            "city2"
           ]
         },
         "$annotations": {
           "rmpl/initialValue": false,
           "odo.mtk/trueId": {
             "$type": "symbol",
-            "symbolName": "city3.connected",
+            "symbolName": "city2.connected",
             "packageName": "kirk-v2-test/spam"
           }
         }
@@ -615,43 +376,18 @@
     ],
     "variables": []
   },
-  "startEvent": "start-event",
+  "startEvent": "START",
   "constraints": [
     {
-      "$id": "total_plan_duration",
+      "$id": "start_pickup_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "start-event"
+          "ref": "START"
         },
         "to": {
-          "ref": "plan-end"
-        },
-        "lowerBound": 0,
-        "upperBound": 1000.0,
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "total_plan_duration"
-        }
-      }
-    },
-    {
-      "$id": "start_load_2",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "start-event"
-        },
-        "to": {
-          "ref": "load_2_start"
+          "ref": "pickup_1_start"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -663,20 +399,20 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "start_load_2"
+          "symbolName": "start_pickup_1"
         }
       }
     },
     {
-      "$id": "end_load_2",
+      "$id": "end_pickup_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "load_2_end"
+          "ref": "pickup_1_end"
         },
         "to": {
-          "ref": "end-event"
+          "ref": "end-goal"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -688,20 +424,20 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "end_load_2"
+          "symbolName": "end_pickup_1"
         }
       }
     },
     {
-      "$id": "start_drive_2",
+      "$id": "start_move_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "start-event"
+          "ref": "START"
         },
         "to": {
-          "ref": "drive_2_start"
+          "ref": "move_1_start"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -713,20 +449,20 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "start_drive_2"
+          "symbolName": "start_move_1"
         }
       }
     },
     {
-      "$id": "end_drive_2",
+      "$id": "end_move_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "drive_2_end"
+          "ref": "move_1_end"
         },
         "to": {
-          "ref": "end-event"
+          "ref": "end-goal"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -738,20 +474,20 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "end_drive_2"
+          "symbolName": "end_move_1"
         }
       }
     },
     {
-      "$id": "start_load_1",
+      "$id": "start_drop_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "start-event"
+          "ref": "START"
         },
         "to": {
-          "ref": "load_1_start"
+          "ref": "drop_1_start"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -763,20 +499,20 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "start_load_1"
+          "symbolName": "start_drop_1"
         }
       }
     },
     {
-      "$id": "end_load_1",
+      "$id": "end_drop_1",
       "$type": "constraint",
       "expression": {
         "$type": "simpleTemporalApplication",
         "from": {
-          "ref": "load_1_end"
+          "ref": "drop_1_end"
         },
         "to": {
-          "ref": "end-event"
+          "ref": "end-goal"
         },
         "lowerBound": 0,
         "upperBound": "Infinity",
@@ -788,173 +524,35 @@
         "threat": false,
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "end_load_1"
-        }
-      }
-    },
-    {
-      "$id": "start_unload_2",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "start-event"
-        },
-        "to": {
-          "ref": "unload_2_start"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "start_unload_2"
-        }
-      }
-    },
-    {
-      "$id": "end_unload_2",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "unload_2_end"
-        },
-        "to": {
-          "ref": "end-event"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "end_unload_2"
-        }
-      }
-    },
-    {
-      "$id": "start_drive_1",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "start-event"
-        },
-        "to": {
-          "ref": "drive_1_start"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "start_drive_1"
-        }
-      }
-    },
-    {
-      "$id": "end_drive_1",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "drive_1_end"
-        },
-        "to": {
-          "ref": "end-event"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "end_drive_1"
-        }
-      }
-    },
-    {
-      "$id": "start_unload_1",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "start-event"
-        },
-        "to": {
-          "ref": "unload_1_start"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "start_unload_1"
-        }
-      }
-    },
-    {
-      "$id": "end_unload_1",
-      "$type": "constraint",
-      "expression": {
-        "$type": "simpleTemporalApplication",
-        "from": {
-          "ref": "unload_1_end"
-        },
-        "to": {
-          "ref": "end-event"
-        },
-        "lowerBound": 0,
-        "upperBound": "Infinity",
-        "minObservationDelay": 0,
-        "maxObservationDelay": 0
-      },
-      "$annotations": {
-        "causalLink": true,
-        "threat": false,
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "end_unload_1"
+          "symbolName": "end_drop_1"
         }
       }
     }
   ],
   "goalEpisodes": [
     {
-      "$id": "epi_load_2",
+      "$id": "epi_pickup_1",
       "$type": "episode",
-      "startEvent": "load_2_start",
-      "endEvent": "load_2_end",
+      "startEvent": "pickup_1_start",
+      "endEvent": "pickup_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 3.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
       "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "truck1.truck-location",
+              "currentTime": true
+            },
+            "right": "city1"
+          }
+        },
         {
           "$type": "stateConstraint",
           "expression": {
@@ -968,21 +566,8 @@
           }
         }
       ],
-      "overAllConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": "city1"
-          }
-        }
-      ],
-      "activityName": "LOAD",
+      "overAllConstraints": [],
+      "activityName": "PICKUP",
       "activityArgs": [
         [
           {
@@ -996,19 +581,19 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "epi_load_2"
+          "symbolName": "epi_pickup_1"
         }
       }
     },
     {
-      "$id": "epi_drive_2",
+      "$id": "epi_move_1",
       "$type": "episode",
-      "startEvent": "drive_2_start",
-      "endEvent": "drive_2_end",
+      "startEvent": "move_1_start",
+      "endEvent": "move_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 3.0,
-        "upperBound": 7.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
       "startConstraints": [
         {
@@ -1037,7 +622,7 @@
         }
       ],
       "overAllConstraints": [],
-      "activityName": "DRIVE",
+      "activityName": "MOVE",
       "activityArgs": [
         [
           {
@@ -1051,131 +636,19 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "epi_drive_2"
+          "symbolName": "epi_move_1"
         }
       }
     },
     {
-      "$id": "epi_load_1",
+      "$id": "epi_drop_1",
       "$type": "episode",
-      "startEvent": "load_1_start",
-      "endEvent": "load_1_end",
+      "startEvent": "drop_1_start",
+      "endEvent": "drop_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 3.0
-      },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.package-location",
-              "currentTime": true
-            },
-            "right": "city2"
-          }
-        }
-      ],
-      "overAllConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": "city2"
-          }
-        }
-      ],
-      "activityName": "LOAD",
-      "activityArgs": [
-        [
-          {
-            "ref": "package2.package-location"
-          },
-          {
-            "ref": "truck1.truck-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "epi_load_1"
-        }
-      }
-    },
-    {
-      "$id": "epi_unload_2",
-      "$type": "episode",
-      "startEvent": "unload_2_start",
-      "endEvent": "unload_2_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 2.0
-      },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package1.in-truck",
-              "currentTime": true
-            },
-            "right": "truck1"
-          }
-        }
-      ],
-      "overAllConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": "city2"
-          }
-        }
-      ],
-      "activityName": "UNLOAD",
-      "activityArgs": [
-        [
-          {
-            "ref": "package1.in-truck"
-          },
-          {
-            "ref": "truck1.truck-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "epi_unload_2"
-        }
-      }
-    },
-    {
-      "$id": "epi_drive_1",
-      "$type": "episode",
-      "startEvent": "drive_1_start",
-      "endEvent": "drive_1_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 3.0,
-        "upperBound": 7.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
       "startConstraints": [
         {
@@ -1196,75 +669,19 @@
             "$type": "equalApplication",
             "left": {
               "$type": "stateVarApplication",
-              "stateVar": "city2.connected",
-              "currentTime": true
-            },
-            "right": "city3"
-          }
-        }
-      ],
-      "overAllConstraints": [],
-      "activityName": "DRIVE",
-      "activityArgs": [
-        [
-          {
-            "ref": "city2.connected"
-          },
-          {
-            "ref": "truck1.truck-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "epi_drive_1"
-        }
-      }
-    },
-    {
-      "$id": "epi_unload_1",
-      "$type": "episode",
-      "startEvent": "unload_1_start",
-      "endEvent": "unload_1_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 2.0
-      },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.in-truck",
+              "stateVar": "package1.in-truck",
               "currentTime": true
             },
             "right": "truck1"
           }
         }
       ],
-      "overAllConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": "city3"
-          }
-        }
-      ],
-      "activityName": "UNLOAD",
+      "overAllConstraints": [],
+      "activityName": "DROP",
       "activityArgs": [
         [
           {
-            "ref": "package2.in-truck"
+            "ref": "package1.in-truck"
           },
           {
             "ref": "truck1.truck-location"
@@ -1274,15 +691,15 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "epi_unload_1"
+          "symbolName": "epi_drop_1"
         }
       }
     },
     {
       "$id": "epi_global_goal",
       "$type": "episode",
-      "startEvent": "end-event",
-      "endEvent": "plan-end",
+      "startEvent": "end-goal",
+      "endEvent": "END",
       "duration": {
         "$type": "simpleDuration",
         "lowerBound": 0,
@@ -1301,19 +718,6 @@
             "right": "city2"
           },
           "$id": "goal_package-location_package1_city2"
-        },
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.package-location",
-              "currentTime": true
-            },
-            "right": "city3"
-          },
-          "$id": "goal_package-location_package2_city3"
         }
       ],
       "activityName": "GLOBAL_GOAL",
@@ -1321,9 +725,6 @@
         [
           {
             "ref": "package1.package-location"
-          },
-          {
-            "ref": "package2.package-location"
           }
         ]
       ],
@@ -1337,16 +738,17 @@
   ],
   "valueEpisodes": [
     {
-      "$id": "vepi_load_2",
+      "$id": "vepi_pickup_1",
       "$type": "episode",
-      "startEvent": "load_2_start",
-      "endEvent": "load_2_end",
+      "startEvent": "pickup_1_start",
+      "endEvent": "pickup_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 3.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
-      "startConstraints": [
+      "startConstraints": [],
+      "endConstraints": [
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1356,11 +758,9 @@
               "stateVar": "package1.package-location",
               "currentTime": true
             },
-            "right": []
+            "right": "city1"
           }
-        }
-      ],
-      "endConstraints": [
+        },
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1374,7 +774,7 @@
           }
         }
       ],
-      "activityName": "LOAD",
+      "activityName": "PICKUP",
       "activityArgs": [
         [
           {
@@ -1388,21 +788,22 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "vepi_load_2"
+          "symbolName": "vepi_pickup_1"
         }
       }
     },
     {
-      "$id": "vepi_drive_2",
+      "$id": "vepi_move_1",
       "$type": "episode",
-      "startEvent": "drive_2_start",
-      "endEvent": "drive_2_end",
+      "startEvent": "move_1_start",
+      "endEvent": "move_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 3.0,
-        "upperBound": 7.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
-      "startConstraints": [
+      "startConstraints": [],
+      "endConstraints": [
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1412,11 +813,9 @@
               "stateVar": "truck1.truck-location",
               "currentTime": true
             },
-            "right": []
+            "right": "city1"
           }
-        }
-      ],
-      "endConstraints": [
+        },
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1430,7 +829,7 @@
           }
         }
       ],
-      "activityName": "DRIVE",
+      "activityName": "MOVE",
       "activityArgs": [
         [
           {
@@ -1441,77 +840,22 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "vepi_drive_2"
+          "symbolName": "vepi_move_1"
         }
       }
     },
     {
-      "$id": "vepi_load_1",
+      "$id": "vepi_drop_1",
       "$type": "episode",
-      "startEvent": "load_1_start",
-      "endEvent": "load_1_end",
+      "startEvent": "drop_1_start",
+      "endEvent": "drop_1_end",
       "duration": {
         "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 3.0
+        "lowerBound": 0.0,
+        "upperBound": 0.0
       },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.package-location",
-              "currentTime": true
-            },
-            "right": []
-          }
-        }
-      ],
+      "startConstraints": [],
       "endConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.in-truck",
-              "currentTime": true
-            },
-            "right": "truck1"
-          }
-        }
-      ],
-      "activityName": "LOAD",
-      "activityArgs": [
-        [
-          {
-            "ref": "package2.in-truck"
-          },
-          {
-            "ref": "package2.package-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "vepi_load_1"
-        }
-      }
-    },
-    {
-      "$id": "vepi_unload_2",
-      "$type": "episode",
-      "startEvent": "unload_2_start",
-      "endEvent": "unload_2_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 2.0
-      },
-      "startConstraints": [
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1521,11 +865,9 @@
               "stateVar": "package1.in-truck",
               "currentTime": true
             },
-            "right": []
+            "right": "truck1"
           }
-        }
-      ],
-      "endConstraints": [
+        },
         {
           "$type": "stateConstraint",
           "expression": {
@@ -1539,7 +881,7 @@
           }
         }
       ],
-      "activityName": "UNLOAD",
+      "activityName": "DROP",
       "activityArgs": [
         [
           {
@@ -1553,116 +895,7 @@
       "$annotations": {
         "odo.mtk/trueId": {
           "$type": "symbol",
-          "symbolName": "vepi_unload_2"
-        }
-      }
-    },
-    {
-      "$id": "vepi_drive_1",
-      "$type": "episode",
-      "startEvent": "drive_1_start",
-      "endEvent": "drive_1_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 3.0,
-        "upperBound": 7.0
-      },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": []
-          }
-        }
-      ],
-      "endConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "truck1.truck-location",
-              "currentTime": true
-            },
-            "right": "city3"
-          }
-        }
-      ],
-      "activityName": "DRIVE",
-      "activityArgs": [
-        [
-          {
-            "ref": "truck1.truck-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "vepi_drive_1"
-        }
-      }
-    },
-    {
-      "$id": "vepi_unload_1",
-      "$type": "episode",
-      "startEvent": "unload_1_start",
-      "endEvent": "unload_1_end",
-      "duration": {
-        "$type": "simpleDuration",
-        "lowerBound": 1.0,
-        "upperBound": 2.0
-      },
-      "startConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.in-truck",
-              "currentTime": true
-            },
-            "right": []
-          }
-        }
-      ],
-      "endConstraints": [
-        {
-          "$type": "stateConstraint",
-          "expression": {
-            "$type": "equalApplication",
-            "left": {
-              "$type": "stateVarApplication",
-              "stateVar": "package2.package-location",
-              "currentTime": true
-            },
-            "right": "city3"
-          }
-        }
-      ],
-      "activityName": "UNLOAD",
-      "activityArgs": [
-        [
-          {
-            "ref": "package2.in-truck"
-          },
-          {
-            "ref": "package2.package-location"
-          }
-        ]
-      ],
-      "$annotations": {
-        "odo.mtk/trueId": {
-          "$type": "symbol",
-          "symbolName": "vepi_unload_1"
+          "symbolName": "vepi_drop_1"
         }
       }
     }

@@ -52,7 +52,7 @@ def main() -> None:
     drop(package1, truck1, city2)
     """
 
-    pddl_plan = complex_pddl_plan
+    pddl_plan = nondurative_pddl_plan
 
     domain_file = PDDL_DIR / "example_nondurative_domain.pddl"
     problem_file = PDDL_DIR / "example_nondurative_problem.pddl"

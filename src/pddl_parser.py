@@ -215,14 +215,14 @@ def parse_action_durations(domain_file: str) -> Dict[str, Tuple[float, Any]]:
 
     Returns:
         Mapping ``action_name -> (min_duration, max_duration)``. Non-durative
-        actions are mapped to ``(0.0, "Infinity")``.
+        actions are mapped to ``(0.0, 0.0)``.
     """
     durations = {}
 
     for action_block in _extract_action_blocks(domain_file):
         action_name = action_block["name"]
         if action_block["kind"] == "action":
-            durations[action_name] = (0.0, INFINITY)
+            durations[action_name] = (0.0, 0.0)
             continue
 
         duration_section = _extract_section(action_block["content"], "duration") or ""
