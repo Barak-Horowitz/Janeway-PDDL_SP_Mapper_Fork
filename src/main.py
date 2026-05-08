@@ -46,16 +46,23 @@ def main() -> None:
     105.0: science(rover1, science2) [20.0]
     """
 
-    nondurative_pddl_plan = """
-    pickup(package1, truck1, city1)
-    move(truck1, city1, city2)
-    drop(package1, truck1, city2)
+    ipc_demo_plan = """
+    lift(hoist0, crate1, pallet0, depot0)
+    lift(hoist1, crate0, pallet1, distributor0)
+    load(hoist0, crate1, truck1, depot0)
+    drive(truck1, depot0, distributor0)
+    load(hoist1, crate0, truck1, distributor0)
+    unload(hoist1, crate1, truck1, distributor0)
+    drive(truck1, distributor0, distributor1)
+    drop(hoist1, crate1, pallet1, distributor0)
+    unload(hoist2, crate0, truck1, distributor1)
+    drop(hoist2, crate0, pallet2, distributor1)
     """
 
-    pddl_plan = nondurative_pddl_plan
+    pddl_plan = ipc_demo_plan
 
-    domain_file = PDDL_DIR / "example_nondurative_domain.pddl"
-    problem_file = PDDL_DIR / "example_nondurative_problem.pddl"
+    domain_file = PDDL_DIR / "depot_domain.pddl"
+    problem_file = PDDL_DIR / "depot_problem.pddl"
 
     action_counts = populate_state_space(
         state_plan, pddl_plan, str(domain_file), str(problem_file)

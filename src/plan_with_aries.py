@@ -12,9 +12,9 @@ import pyparsing
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PDDL_DIR = PROJECT_ROOT / "pddl"
 OUTPUT_DIR = PROJECT_ROOT / "output"
-DEFAULT_DOMAIN = PDDL_DIR / "example_nondurative_domain.pddl"
-DEFAULT_PROBLEM = PDDL_DIR / "example_nondurative_problem.pddl"
-DEFAULT_OUTPUT = OUTPUT_DIR / "aries_plan.txt"
+DEFAULT_DOMAIN = PDDL_DIR / "depot_domain.pddl"
+DEFAULT_PROBLEM = PDDL_DIR / "depot_problem.pddl"
+DEFAULT_OUTPUT = OUTPUT_DIR / "depot_plan.txt"
 
 
 def _build_parser() -> argparse.ArgumentParser:

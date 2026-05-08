@@ -28,7 +28,7 @@ def _extract_action_blocks(domain_file: str) -> List[Dict[str, Any]]:
 
         blocks.append({
             "kind": match.group(1).lower(),
-            "name": match.group(2),
+            "name": match.group(2).lower(),
             "content": content[block_start:block_end + 1],
             "start": block_start,
         })
@@ -51,6 +51,53 @@ def _extract_section(block_content: str, section_name: str) -> Optional[str]:
         return None
 
     return block_content[open_paren_index:close_paren_index + 1]
+
+
+def _extract_top_level_section(content: str, section_name: str) -> Optional[str]:
+    """Extract a top-level PDDL section like ``(:types ...)``."""
+    section_match = re.search(rf'\(\s*:{section_name}\b', content, re.IGNORECASE)
+    if not section_match:
+        return None
+
+    close_paren_index = find_matching_paren(content, section_match.start() + 1)
+    if close_paren_index is None:
+        return None
+
+    return content[section_match.start():close_paren_index + 1]
+
+
+def _typed_groups(section_content: str, section_name: str) -> List[Tuple[List[str], str]]:
+    """Parse PDDL typed-list groups from a section body.
+
+    Returns groups of names and their declared type, preserving object/parameter
+    names while normalizing type names to lowercase.
+    """
+    inner = section_content.strip()
+    if inner.startswith('(') and inner.endswith(')'):
+        inner = inner[1:-1].strip()
+
+    inner = re.sub(rf'^:{section_name}\b', '', inner, flags=re.IGNORECASE).strip()
+    tokens = inner.split()
+
+    groups: List[Tuple[List[str], str]] = []
+    pending_names: List[str] = []
+    idx = 0
+    while idx < len(tokens):
+        token = tokens[idx]
+        if token == '-' and idx + 1 < len(tokens):
+            if pending_names:
+                groups.append((pending_names, tokens[idx + 1].lower()))
+                pending_names = []
+            idx += 2
+            continue
+
+        pending_names.append(token)
+        idx += 1
+
+    if pending_names:
+        groups.append((pending_names, "object"))
+
+    return groups
 
 
 def _parse_predicate_expression(expr: str) -> Optional[Tuple[str, List[str], bool]]:
@@ -187,7 +234,7 @@ def parse_action_annotations(domain_file: str) -> Dict[str, Dict[str, Any]]:
             stripped,
         )
         if action_match:
-            action_name = action_match.group(1) or action_match.group(2)
+            action_name = (action_match.group(1) or action_match.group(2)).lower()
             metadata = _parse_action_comment_metadata(pending_comments)
             if metadata:
                 annotations[action_name] = metadata
@@ -393,7 +440,7 @@ def parse_init_predicates(init_block: str):
         if line.startswith('(') and line.endswith(')'):
             pred = line[1:-1].split()
             if pred:
-                predicates.append((pred[0], pred[1:]))
+                predicates.append((pred[0].lower(), pred[1:]))
     return predicates
 
 def parse_action_parameters(domain_file: str) -> Dict[str, List[Tuple[str, str]]]:
@@ -413,10 +460,31 @@ def parse_action_parameters(domain_file: str) -> Dict[str, List[Tuple[str, str]]
 
     for action_block in _extract_action_blocks(domain_file):
         params = _extract_section(action_block["content"], "parameters")
-        param_list = re.findall(r'\?([\w-]+)\s*-\s*([\w-]+)', params or "")
+        param_list: List[Tuple[str, str]] = []
+        if params:
+            for names, type_name in _typed_groups(params, "parameters"):
+                for name in names:
+                    param_list.append((name.lstrip('?'), type_name))
         actions[action_block["name"]] = param_list
 
     return actions
+
+
+def parse_pddl_types(domain_file: str) -> Dict[str, str]:
+    """Parse PDDL type declarations into ``child_type -> parent_type``."""
+    with open(domain_file, 'r') as f:
+        content = f.read()
+
+    type_section = _extract_top_level_section(content, "types")
+    type_hierarchy = {"object": ""}
+    if not type_section:
+        return type_hierarchy
+
+    for names, parent_type in _typed_groups(type_section, "types"):
+        for name in names:
+            type_hierarchy[name.lower()] = parent_type
+
+    return type_hierarchy
 
 def parse_pddl_domain(domain_file: str):
     """Parse predicate signatures from a PDDL domain.
@@ -440,8 +508,8 @@ def parse_pddl_domain(domain_file: str):
         predicate_defs = re.findall(r'\(\s*([\w-]+)\s+([^)]+)\)', predicate_section)
         for pred_name, pred_args in predicate_defs:
             args = [arg.strip().split('-') for arg in pred_args.split('?')[1:]]
-            args = [[arg[0].strip(), arg[1].strip()] for arg in args if len(arg) == 2]
-            predicates[pred_name] = args
+            args = [[arg[0].strip(), arg[1].strip().lower()] for arg in args if len(arg) == 2]
+            predicates[pred_name.lower()] = args
     
     # print("Parsed predicates:", predicates)  # Debug print
     return predicates
@@ -472,16 +540,10 @@ def parse_pddl_problem(problem_file: str):
     init_state = []
     goal_state = []
 
-    # Parse objects (existing code)
-    obj_match = re.search(r'\(:objects(.*?)\)', content, re.DOTALL)
-    if obj_match:
-        obj_defs = obj_match.group(1).strip().split('\n')
-        for obj in obj_defs:
-            parts = obj.strip().split('-')
-            if len(parts) == 2:
-                obj_names = parts[0].strip().split()
-                obj_type = parts[1].strip()
-                objects[obj_type] = obj_names
+    object_section = _extract_top_level_section(content, "objects")
+    if object_section:
+        for obj_names, obj_type in _typed_groups(object_section, "objects"):
+            objects.setdefault(obj_type, []).extend(obj_names)
 
     # Parse initial state (existing code)
     init_block = parse_init_block(content)
@@ -498,7 +560,7 @@ def parse_pddl_problem(problem_file: str):
         # Extract individual predicates
         goal_predicates = re.findall(r'\(([\w-]+)([^)]+)\)', goal_content)
         for pred, args in goal_predicates:
-            goal_state.append((pred, args.strip().split()))
+            goal_state.append((pred.lower(), args.strip().split()))
 
     return objects, init_state, goal_state
 
@@ -541,13 +603,13 @@ def parse_pddl_plan(plan_string: str):
 
         if timed_match:
             start_time = float(timed_match.group(1))
-            action_name = timed_match.group(2)
+            action_name = timed_match.group(2).lower()
             raw_params = timed_match.group(3).strip()
             parameters = [param.strip() for param in raw_params.split(',')] if raw_params else []
             duration = float(timed_match.group(4)) if timed_match.group(4) is not None else None
             actions.append((start_time, action_name, parameters, duration))
         elif untimed_match:
-            action_name = untimed_match.group(1)
+            action_name = untimed_match.group(1).lower()
             raw_params = untimed_match.group(2).strip()
             parameters = [param.strip() for param in raw_params.split(',')] if raw_params else []
             actions.append((float(untimed_index), action_name, parameters, None))

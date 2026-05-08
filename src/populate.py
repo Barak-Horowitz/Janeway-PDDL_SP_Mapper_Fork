@@ -8,6 +8,22 @@ def _duration_bounds_for_action(durations: Dict[str, tuple], action_name: str):
     """Return duration bounds, defaulting to open-ended support for untimed actions."""
     return durations.get(action_name, (0.0, INFINITY))
 
+
+def _objects_matching_type(objects: Dict[str, list], type_hierarchy: Dict[str, str], type_name: str) -> list:
+    """Return objects declared with ``type_name`` or any descendant type."""
+    target_type = type_name.lower()
+    matching_objects = []
+
+    for candidate_type, candidate_objects in objects.items():
+        current_type = candidate_type.lower()
+        while current_type:
+            if current_type == target_type:
+                matching_objects.extend(candidate_objects)
+                break
+            current_type = type_hierarchy.get(current_type, "")
+
+    return matching_objects
+
 def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
     """Populate events and state variables in the state-space section.
 
@@ -47,23 +63,29 @@ def populate_state_space(state_plan, pddl_plan, domain_file, problem_file):
     
     # Populate state variables
     predicates = parse_pddl_domain(domain_file)
+    type_hierarchy = parse_pddl_types(domain_file)
     objects, init_state, _ = parse_pddl_problem(problem_file)
     
     state_variables = []
     for pred_name, pred_args in predicates.items():
-        for obj_type, obj_names in objects.items():
-            if pred_args[0][1] == obj_type:
-                for obj_name in obj_names:
-                    var_name = f"{obj_name}.{pred_name}"
-                    # Handle boolean predicates and multi-value predicates
-                    values = [False, True] if len(pred_args) == 1 else objects.get(pred_args[1][1], [])
-                    initial_value = False
-                    for init_pred, init_args in init_state:
-                        if init_pred == pred_name and init_args[0] == obj_name:
-                            # Handle both boolean and valued predicates
-                            initial_value = init_args[1] if len(init_args) > 1 else True
-                            break
-                    state_variables.append(create_state_variable(var_name, values, initial_value))
+        if not pred_args:
+            continue
+
+        obj_names = _objects_matching_type(objects, type_hierarchy, pred_args[0][1])
+        for obj_name in obj_names:
+            var_name = f"{obj_name}.{pred_name}"
+            # Handle boolean predicates and multi-value predicates.
+            values = (
+                [False, True]
+                if len(pred_args) == 1
+                else _objects_matching_type(objects, type_hierarchy, pred_args[1][1])
+            )
+            initial_value = False
+            for init_pred, init_args in init_state:
+                if init_pred == pred_name and init_args[0] == obj_name:
+                    initial_value = init_args[1] if len(init_args) > 1 else True
+                    break
+            state_variables.append(create_state_variable(var_name, values, initial_value))
     
     state_plan["stateSpace"]["events"] = events  # Add all events to the state space
     state_plan["stateSpace"]["stateVariables"] = state_variables
