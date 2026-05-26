@@ -125,23 +125,32 @@ def populate_constraints(state_plan: Dict, pddl_plan: str, domain_file: str, pro
     # Route all activity ends through the shared goal gateway event.
     # constraints.append(create_constraint("end-goal", "END", 0, "Infinity", "global_goal"))
 
+    # Minimum delay (seconds) between the plan's START event and every
+    # episode that starts directly off of it.  A non-zero lower bound gives
+    # downstream consumers (monitor, oracle, visualization) a moment to
+    # observe the START before any action fires, which keeps the
+    # post-START state observations from racing the first action's
+    # effects.
+    START_BUFFER = 0.5
+
     for start_time, action_name, _, _ in actions:
         count = local_counts[action_name]
         start_event = f"{action_name}_{count}_start"
         end_event = f"{action_name}_{count}_end"
-        
+
         # Duration constraint
         # min_duration, max_duration = durations.get(action_name, (1, 3))
         # constraints.append(create_constraint(start_event, end_event, min_duration, max_duration, f"duration_{action_name}_{count}"))
-        
-        # Link to plan structure
-        constraints.append(create_constraint("START", start_event, 0, "Infinity", f"start_{action_name}_{count}"))
+
+        # Link to plan structure — START → action_start gets a half-second
+        # buffer; action_end → end-goal stays open-ended.
+        constraints.append(create_constraint("START", start_event, START_BUFFER, "Infinity", f"start_{action_name}_{count}"))
         constraints.append(create_constraint(end_event, "end-goal", 0, "Infinity", f"end_{action_name}_{count}"))
 
         local_counts[action_name] -= 1
 
     if not actions:
-        constraints.append(create_constraint("START", "end-goal", 0, "Infinity", "start_to_goal"))
+        constraints.append(create_constraint("START", "end-goal", START_BUFFER, "Infinity", "start_to_goal"))
     
     state_plan["constraints"] = constraints
 
@@ -239,7 +248,17 @@ def populate_goal_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, p
                     constraint["expression"]["right"] = True
                 episode[constraint_list].append(constraint)
 
-        episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
+        # Emit activityArgs in the named `{name, value}` format using the
+        # PDDL action's declared parameters and the literal values from the
+        # plan line.  Each entry's value is the concrete object that the
+        # parameter is bound to (e.g. {"name": "to", "value": "lake"}), so
+        # downstream consumers (visualization, dispatcher, fault injector)
+        # can read the action's targets directly without having to walk
+        # the episode's constraints.
+        episode["activityArgs"] = [
+            {"name": param_name, "value": param_value}
+            for (param_name, _param_type), param_value in zip(action_params, parameters)
+        ]
 
         action_annotation = action_annotations.get(action_name, {})
         if action_annotation.get("uncontrollable"):
@@ -428,7 +447,15 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
                                     constraint["expression"]["left"]["stateVar"] = state_var
                                     activity_args.add(state_var)
                                 else:  # Second argument is typically the value
-                                    constraint["expression"]["right"] = actual_arg
+                                    # Negated multi-arg effects mean the predicate
+                                    # no longer holds for that value — express
+                                    # this by setting the right side to ``None``
+                                    # (nil), signalling "no value", rather than
+                                    # the concrete parameter the predicate used
+                                    # to hold.
+                                    constraint["expression"]["right"] = (
+                                        None if is_negative else actual_arg
+                                    )
                 else:
                     # Handle boolean preconditions (e.g. (at location1))
                     actual_arg = param_dict.get(args[0][1:])
@@ -436,12 +463,16 @@ def populate_value_episodes(state_plan: Dict, pddl_plan: str, domain_file: str, 
                     constraint["expression"]["left"]["stateVar"] = state_var
                     activity_args.add(state_var)
                     constraint["expression"]["right"] = [] if is_negative else True
-                
+
                 episode[constraint_list].append(constraint)
 
-        episode["activityArgs"] = [[{"ref": arg} for arg in sorted(activity_args)]]
-
-        
+        # See populate_goal_episodes — emit activityArgs as named
+        # {name, value} pairs of the action's PDDL parameters and their
+        # literal bound values.
+        episode["activityArgs"] = [
+            {"name": param_name, "value": param_value}
+            for (param_name, _param_type), param_value in zip(action_params, parameters)
+        ]
 
         state_plan["valueEpisodes"].append(episode)
         local_counts[action_name] -= 1
